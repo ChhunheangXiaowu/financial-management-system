@@ -1,0 +1,109 @@
+<div class="container mx-auto">
+    <div class="bg-white rounded-lg shadow-md">
+        <div class="p-6 border-b border-gray-200 flex justify-between items-center">
+            <h3 class="text-xl font-semibold text-gray-700">All Transactions</h3>
+            <button (click)="openModal()" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 flex items-center">
+                 <i-hero name="plus" class="h-5 w-5 mr-2"></i-hero>
+                Add Transaction
+            </button>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
+                    <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
+                    <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                    <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+                </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                @for (tx of financialService.transactions(); track tx.id) {
+                    <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <p class="text-sm text-gray-900">{{tx.description}}</p>
+                        @if(tx.paymentMethod) {
+                            <p class="text-xs text-gray-500">{{tx.paymentMethod}}</p>
+                        }
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full"
+                            [class]="tx.type === 'income' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'">
+                            {{tx.category}}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{tx.date | date: 'mediumDate'}}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium"
+                        [class]="tx.type === 'income' ? 'text-green-600' : 'text-red-600'">
+                        {{ (tx.type === 'income' ? '+' : '-') + (tx.amount | currency:'':'symbol':'1.2-2') }}
+                    </td>
+                    </tr>
+                } @empty {
+                    <tr>
+                        <td colspan="4" class="px-6 py-12 text-center text-gray-500">
+                            <div class="flex flex-col items-center">
+                                <i-hero name="document-text" class="h-12 w-12 text-gray-400"></i-hero>
+                                <p class="mt-2 text-lg">No transactions recorded</p>
+                                <p class="mt-1 text-sm">Click "Add Transaction" to get started.</p>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add Transaction Modal -->
+@if (isModalOpen()) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50" (click)="closeModal()">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-md mx-4" (click)="$event.stopPropagation()">
+            <form [formGroup]="transactionForm" (ngSubmit)="onSubmit()">
+                <div class="p-6 border-b">
+                    <h3 class="text-xl font-semibold">Add New Transaction</h3>
+                </div>
+                <div class="p-6 space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Type</label>
+                        <select formControlName="type" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md">
+                            <option value="expense">Expense</option>
+                            <option value="income">Income</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="description" class="block text-sm font-medium text-gray-700">Description</label>
+                        <input type="text" id="description" formControlName="description" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                    </div>
+                    <div>
+                        <label for="amount" class="block text-sm font-medium text-gray-700">Amount</label>
+                        <input type="number" id="amount" formControlName="amount" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                    </div>
+                    <div>
+                        <label for="category" class="block text-sm font-medium text-gray-700">Category</label>
+                        <input type="text" id="category" formControlName="category" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                    </div>
+                     @if(isExpense) {
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Payment Method</label>
+                            <select formControlName="paymentMethod" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md">
+                                <option>Cash</option>
+                                <option>Bank</option>
+                                <option>e-Wallet</option>
+                                <option>Credit Card</option>
+                            </select>
+                        </div>
+                     }
+                    <div>
+                        <label for="date" class="block text-sm font-medium text-gray-700">Date</label>
+                        <input type="date" id="date" formControlName="date" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                    </div>
+                </div>
+                <div class="px-6 py-4 bg-gray-50 flex justify-end space-x-2">
+                    <button type="button" (click)="closeModal()" class="px-4 py-2 bg-white text-gray-700 border border-gray-300 rounded-md hover:bg-gray-50">Cancel</button>
+                    <button type="submit" [disabled]="transactionForm.invalid" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 disabled:bg-indigo-300">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}

@@ -1,0 +1,109 @@
+<div class="container mx-auto">
+  <!-- Stat Cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-6">
+    <div class="bg-white rounded-lg shadow-md p-6 flex items-center justify-between">
+      <div>
+        <p class="text-sm font-medium text-gray-500">Total Income</p>
+        <p class="text-3xl font-bold text-green-600">{{ financialService.totalIncome() | currency:'USD':'symbol':'1.2-2' }}</p>
+      </div>
+       <div class="bg-green-100 rounded-full p-3">
+            <i-hero name="arrow-trending-up" class="h-6 w-6 text-green-600"></i-hero>
+        </div>
+    </div>
+    <div class="bg-white rounded-lg shadow-md p-6 flex items-center justify-between">
+      <div>
+        <p class="text-sm font-medium text-gray-500">Total Expenses</p>
+        <p class="text-3xl font-bold text-red-600">{{ financialService.totalExpenses() | currency:'USD':'symbol':'1.2-2' }}</p>
+      </div>
+       <div class="bg-red-100 rounded-full p-3">
+            <i-hero name="arrow-trending-down" class="h-6 w-6 text-red-600"></i-hero>
+        </div>
+    </div>
+    <div class="bg-white rounded-lg shadow-md p-6 flex items-center justify-between">
+      <div>
+        <p class="text-sm font-medium text-gray-500">Current Balance</p>
+        <p class="text-3xl font-bold text-indigo-600">{{ financialService.balance() | currency:'USD':'symbol':'1.2-2' }}</p>
+      </div>
+      <div class="bg-indigo-100 rounded-full p-3">
+            <i-hero name="scale" class="h-6 w-6 text-indigo-600"></i-hero>
+        </div>
+    </div>
+    <div class="bg-white rounded-lg shadow-md p-6 flex items-center justify-between">
+      <div>
+        <p class="text-sm font-medium text-gray-500">Total Savings</p>
+        <p class="text-3xl font-bold text-blue-600">{{ financialService.totalSavings() | currency:'USD':'symbol':'1.2-2' }}</p>
+      </div>
+      <div class="bg-blue-100 rounded-full p-3">
+            <i-hero name="building-library" class="h-6 w-6 text-blue-600"></i-hero>
+        </div>
+    </div>
+    <div class="bg-white rounded-lg shadow-md p-6 flex items-center justify-between">
+      <div>
+        <p class="text-sm font-medium text-gray-500">Total Debts</p>
+        <p class="text-3xl font-bold text-yellow-600">{{ financialService.totalDebts() | currency:'USD':'symbol':'1.2-2' }}</p>
+      </div>
+      <div class="bg-yellow-100 rounded-full p-3">
+            <i-hero name="receipt-percent" class="h-6 w-6 text-yellow-600"></i-hero>
+        </div>
+    </div>
+    <div class="bg-white rounded-lg shadow-md p-6 flex items-center justify-between">
+      <div>
+        <p class="text-sm font-medium text-gray-500">Total Investments</p>
+        <p class="text-3xl font-bold text-purple-600">{{ financialService.totalInvestments() | currency:'USD':'symbol':'1.2-2' }}</p>
+      </div>
+      <div class="bg-purple-100 rounded-full p-3">
+            <i-hero name="chart-bar-square" class="h-6 w-6 text-purple-600"></i-hero>
+        </div>
+    </div>
+  </div>
+
+  <!-- Recent Transactions -->
+  <div class="mt-8 bg-white rounded-lg shadow-md">
+    <div class="p-6 border-b border-gray-200 flex justify-between items-center">
+        <h3 class="text-xl font-semibold text-gray-700">Recent Transactions</h3>
+        <a routerLink="/transactions" class="text-sm font-medium text-indigo-600 hover:text-indigo-500">View All</a>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
+            <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
+            <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+            <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200">
+          @for (tx of financialService.transactions().slice(0, 5); track tx.id) {
+            <tr>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <p class="text-sm text-gray-900">{{tx.description}}</p>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full"
+                    [class]="tx.type === 'income' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'">
+                    {{tx.category}}
+                </span>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{tx.date | date: 'mediumDate'}}</td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium"
+                [class]="tx.type === 'income' ? 'text-green-600' : 'text-red-600'">
+                {{ (tx.type === 'income' ? '+' : '-') + (tx.amount | currency:'':'symbol':'1.2-2') }}
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+                <td colspan="4" class="px-6 py-12 text-center text-gray-500">
+                    <div class="flex flex-col items-center">
+                        <i-hero name="document-text" class="h-12 w-12 text-gray-400"></i-hero>
+                        <p class="mt-2 text-lg">No transactions yet</p>
+                        <p class="mt-1 text-sm">Add your first transaction to see it here.</p>
+                    </div>
+                </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,108 @@
+<div class="container mx-auto space-y-8">
+    <!-- General Settings -->
+    <div class="bg-white rounded-lg shadow-md">
+        <div class="p-6 border-b">
+            <h3 class="text-xl font-semibold text-gray-700">General Settings</h3>
+        </div>
+        <form [formGroup]="settingsForm" (ngSubmit)="saveSettings()" class="p-6 space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label for="currency" class="block text-sm font-medium text-gray-700">Currency</label>
+                    <select id="currency" formControlName="currency" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md">
+                        <option>USD</option>
+                        <option>EUR</option>
+                        <option>GBP</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="language" class="block text-sm font-medium text-gray-700">Language</label>
+                    <select id="language" formControlName="language" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md">
+                        <option>English</option>
+                        <option>Spanish</option>
+                        <option>French</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                 <h4 class="text-md font-medium text-gray-800 mb-2">Notifications</h4>
+                 <div class="space-y-2">
+                     <div class="flex items-center">
+                         <input id="lowBalanceAlert" formControlName="lowBalanceAlert" type="checkbox" class="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
+                         <label for="lowBalanceAlert" class="ml-2 block text-sm text-gray-900">Low Balance Alerts</label>
+                     </div>
+                      <div class="flex items-center">
+                         <input id="overspendingAlert" formControlName="overspendingAlert" type="checkbox" class="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
+                         <label for="overspendingAlert" class="ml-2 block text-sm text-gray-900">Overspending Alerts</label>
+                     </div>
+                      <div class="flex items-center">
+                         <input id="billDueAlert" formControlName="billDueAlert" type="checkbox" class="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
+                         <label for="billDueAlert" class="ml-2 block text-sm text-gray-900">Bill Due Alerts</label>
+                     </div>
+                 </div>
+            </div>
+             <div class="flex justify-end">
+                <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700">Save Changes</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Family Sharing -->
+    <div class="bg-white rounded-lg shadow-md">
+        <div class="p-6 border-b flex justify-between items-center">
+            <h3 class="text-xl font-semibold text-gray-700">Family Sharing & Roles</h3>
+            <button (click)="openModal()" class="px-4 py-2 text-sm bg-indigo-600 text-white rounded-md hover:bg-indigo-700">Invite Member</button>
+        </div>
+        <div class="p-6">
+            <ul class="divide-y divide-gray-200">
+                @for(member of financialService.familyMembers(); track member.id) {
+                    <li class="py-4 flex items-center justify-between">
+                        <div class="flex items-center">
+                            <img class="h-10 w-10 rounded-full" [src]="member.avatar" alt="">
+                            <div class="ml-3">
+                                <p class="text-sm font-medium text-gray-900">{{ member.name }}</p>
+                                <p class="text-sm text-gray-500">{{ member.role }}</p>
+                            </div>
+                        </div>
+                        <button class="text-sm text-gray-500 hover:text-gray-700">Manage</button>
+                    </li>
+                } @empty {
+                    <li class="py-4 text-center text-gray-500">
+                        No family members have been added yet.
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- Add Family Member Modal -->
+@if (isModalOpen()) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50" (click)="closeModal()">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-md mx-4" (click)="$event.stopPropagation()">
+            <form [formGroup]="familyMemberForm" (ngSubmit)="onFamilyMemberSubmit()">
+                <div class="p-6 border-b">
+                    <h3 class="text-xl font-semibold">Invite Family Member</h3>
+                </div>
+                <div class="p-6 space-y-4">
+                    <div>
+                        <label for="name" class="block text-sm font-medium text-gray-700">Name</label>
+                        <input type="text" id="name" formControlName="name" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                    </div>
+                    <div>
+                        <label for="role" class="block text-sm font-medium text-gray-700">Role</label>
+                        <select id="role" formControlName="role" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md">
+                            <option value="Admin">Admin</option>
+                            <option value="Member">Member</option>
+                            <option value="Child">Child</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="px-6 py-4 bg-gray-50 flex justify-end space-x-2">
+                    <button type="button" (click)="closeModal()" class="px-4 py-2 bg-white text-gray-700 border border-gray-300 rounded-md hover:bg-gray-50">Cancel</button>
+                    <button type="submit" [disabled]="familyMemberForm.invalid" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 disabled:bg-indigo-300">Save Member</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}

@@ -1,0 +1,155 @@
+<div class="container mx-auto space-y-8">
+    <!-- Debts Section -->
+    <div class="bg-white rounded-lg shadow-md">
+        <div class="p-6 border-b border-gray-200 flex justify-between items-center">
+            <h3 class="text-xl font-semibold text-gray-700">Debt & Loan Management</h3>
+            <button (click)="openDebtModal()" class="px-4 py-2 bg-orange-600 text-white rounded-md hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 flex items-center text-sm">
+                <i-hero name="plus" class="h-5 w-5 mr-2"></i-hero>
+                Add Debt
+            </button>
+        </div>
+        <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+            @for(debt of debtsWithProgress(); track debt.id) {
+                <div class="border border-gray-200 rounded-lg p-4">
+                     <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h4 class="text-lg font-semibold text-gray-800">{{ debt.name }}</h4>
+                             <p class="text-sm text-gray-500">Due: {{ debt.dueDate | date:'longDate' }} | {{ debt.interestRate }}% Interest</p>
+                        </div>
+                    </div>
+                     <div class="mb-2">
+                        <p class="text-sm text-gray-600">
+                            <span class="font-bold text-orange-600">{{ debt.amountPaid | currency:'USD' }}</span>
+                            of
+                            <span class="font-medium">{{ debt.totalAmount | currency:'USD' }}</span> paid
+                        </p>
+                    </div>
+                    <div>
+                        <div class="w-full bg-gray-200 rounded-full h-4 relative">
+                            <div class="bg-orange-500 h-4 rounded-full" [style.width.%]="debt.percentage * 100"></div>
+                             <span class="absolute w-full h-full top-0 left-0 flex items-center justify-center text-xs font-semibold text-white">
+                                {{ debt.percentage | percent:'1.0-0' }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            } @empty {
+                 <div class="md:col-span-2 bg-gray-50 rounded-lg p-12 text-center text-gray-500">
+                    <div class="flex flex-col items-center">
+                        <i-hero name="receipt-percent" class="h-12 w-12 text-gray-400"></i-hero>
+                        <p class="mt-2 text-lg">No debts or loans</p>
+                        <p class="mt-1 text-sm">Add a debt to start tracking your repayment progress.</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Investments Section -->
+    <div class="bg-white rounded-lg shadow-md">
+         <div class="p-6 border-b border-gray-200 flex justify-between items-center">
+            <h3 class="text-xl font-semibold text-gray-700">Investment Tracking</h3>
+            <button (click)="openInvestmentModal()" class="px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 flex items-center text-sm">
+                <i-hero name="plus" class="h-5 w-5 mr-2"></i-hero>
+                Add Investment
+            </button>
+        </div>
+        <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+            @for(inv of investmentsWithGrowth(); track inv.id) {
+                 <div class="border border-gray-200 rounded-lg p-4">
+                     <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <h4 class="text-lg font-semibold text-gray-800">{{ inv.name }}</h4>
+                            <p class="text-sm text-gray-500">{{inv.type}}</p>
+                        </div>
+                         <div class="text-right">
+                            <p class="text-xl font-bold text-purple-600">{{inv.currentValue | currency}}</p>
+                            <p class="text-sm font-medium" [class]="inv.growth >= 0 ? 'text-green-600' : 'text-red-600'">
+                                {{ inv.growth >= 0 ? '+' : '' }}{{ inv.growth | currency }} ({{inv.growthPercentage | percent:'1.2-2'}})
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            } @empty {
+                <div class="md:col-span-2 bg-gray-50 rounded-lg p-12 text-center text-gray-500">
+                    <div class="flex flex-col items-center">
+                        <i-hero name="chart-bar-square" class="h-12 w-12 text-gray-400"></i-hero>
+                        <p class="mt-2 text-lg">No investments tracked</p>
+                        <p class="mt-1 text-sm">Add an investment to monitor its growth.</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Add Debt Modal -->
+@if (isDebtModalOpen()) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50" (click)="closeDebtModal()">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-md mx-4" (click)="$event.stopPropagation()">
+            <form [formGroup]="debtForm" (ngSubmit)="onDebtSubmit()">
+                <div class="p-6 border-b">
+                    <h3 class="text-xl font-semibold">Add New Debt or Loan</h3>
+                </div>
+                <div class="p-6 space-y-4">
+                    <div>
+                        <label for="debt-name" class="block text-sm font-medium text-gray-700">Name</label>
+                        <input type="text" id="debt-name" formControlName="name" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                    </div>
+                     <div>
+                        <label for="debt-total" class="block text-sm font-medium text-gray-700">Total Amount</label>
+                        <input type="number" id="debt-total" formControlName="totalAmount" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                    </div>
+                     <div>
+                        <label for="debt-interest" class="block text-sm font-medium text-gray-700">Interest Rate (%)</label>
+                        <input type="number" id="debt-interest" formControlName="interestRate" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                    </div>
+                    <div>
+                        <label for="debt-due" class="block text-sm font-medium text-gray-700">Due Date</label>
+                        <input type="date" id="debt-due" formControlName="dueDate" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                    </div>
+                </div>
+                <div class="px-6 py-4 bg-gray-50 flex justify-end space-x-2">
+                    <button type="button" (click)="closeDebtModal()" class="px-4 py-2 bg-white text-gray-700 border border-gray-300 rounded-md hover:bg-gray-50">Cancel</button>
+                    <button type="submit" [disabled]="debtForm.invalid" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 disabled:bg-indigo-300">Save Debt</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+<!-- Add Investment Modal -->
+@if (isInvestmentModalOpen()) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50" (click)="closeInvestmentModal()">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-md mx-4" (click)="$event.stopPropagation()">
+            <form [formGroup]="investmentForm" (ngSubmit)="onInvestmentSubmit()">
+                <div class="p-6 border-b">
+                    <h3 class="text-xl font-semibold">Add New Investment</h3>
+                </div>
+                <div class="p-6 space-y-4">
+                    <div>
+                        <label for="inv-name" class="block text-sm font-medium text-gray-700">Name</label>
+                        <input type="text" id="inv-name" formControlName="name" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                    </div>
+                     <div>
+                        <label for="inv-initial" class="block text-sm font-medium text-gray-700">Initial Value</label>
+                        <input type="number" id="inv-initial" formControlName="initialValue" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Type</label>
+                        <select formControlName="type" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md">
+                            <option>Stocks</option>
+                            <option>Bonds</option>
+                            <option>Real Estate</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="px-6 py-4 bg-gray-50 flex justify-end space-x-2">
+                    <button type="button" (click)="closeInvestmentModal()" class="px-4 py-2 bg-white text-gray-700 border border-gray-300 rounded-md hover:bg-gray-50">Cancel</button>
+                    <button type="submit" [disabled]="investmentForm.invalid" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 disabled:bg-indigo-300">Save Investment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
